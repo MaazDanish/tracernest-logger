@@ -1628,6 +1628,12 @@ test('Integration: UI Configured Sensitive Route Exclusions (CRUD, Real-time Dyn
     const uiHtml = mockUi.getResponse().body;
     assert.ok(uiHtml.includes('id="viewExclusions"'), 'Dashboard UI must contain viewExclusions panel');
     assert.ok(uiHtml.includes('id="navExclusions"'), 'Dashboard UI must contain navExclusions sidebar link');
+    // Verify desktop collapsible icon-only sidebar toggle, tooltips, and CSP-safe delegation
+    assert.ok(uiHtml.includes('id="sidebarCollapseBtn"'), 'Dashboard UI must contain sidebarCollapseBtn toggle button');
+    assert.ok(uiHtml.includes('data-tn-click="toggle-sidebar-collapse"'), 'Sidebar toggle must use delegated data-tn-click handler');
+    assert.ok(uiHtml.includes('aside.collapsed'), 'Dashboard CSS must define desktop collapsed sidebar rules');
+    assert.ok(uiHtml.includes('title="Terminal Logs"'), 'Collapsed sidebar nav items must provide hover title tooltips');
+    assert.ok(!uiHtml.includes('onclick="toggleSidebarCollapse'), 'Sidebar toggle must not use inline onclick handlers');
     assert.ok(uiHtml.includes('loadExcludedRoutes'), 'Dashboard UI must contain loadExcludedRoutes JS function');
     assert.ok(uiHtml.includes('promptQuickExcludeRoute'), 'Dashboard UI must contain promptQuickExcludeRoute JS function');
 
