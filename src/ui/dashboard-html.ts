@@ -260,15 +260,47 @@ export function getDashboardHtml(basePath: string, appTitle = 'TracerNest-Logger
       flex-shrink: 0;
       z-index: 30;
       user-select: none;
+      transition: width 0.18s ease;
     }
     .sidebar-brand {
-      padding: 1rem 1.15rem;
+      padding: 0.85rem 0.8rem;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.6rem;
       border-bottom: 1px solid var(--border);
       background: var(--bg-base);
       min-height: 60px;
+    }
+    /* Desktop sidebar collapse/expand toggle (theme-token styled) */
+    .sidebar-collapse-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .sidebar-collapse-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--text-primary);
+    }
+    .sidebar-collapse-btn:focus-visible {
+      outline: 2px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+    /* Rotate only the inner chevron so the rail line stays on the left edge */
+    .sidebar-collapse-arrow {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.18s ease;
     }
     .brand-mark {
       width: 32px;
@@ -414,6 +446,7 @@ export function getDashboardHtml(basePath: string, appTitle = 'TracerNest-Logger
     /* Main Canvas */
     main {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -2200,9 +2233,53 @@ export function getDashboardHtml(basePath: string, appTitle = 'TracerNest-Logger
       border-radius: 8px;
     }
 
+    /* Desktop icon-only collapsed rail; scoped away from mobile slide-over drawer */
+    @media (min-width: 961px) {
+      aside.collapsed {
+        width: 64px;
+      }
+      aside.collapsed .sidebar-brand {
+        flex-direction: column;
+        justify-content: center;
+        padding: 0.75rem 0.5rem;
+        gap: 0.5rem;
+      }
+      aside.collapsed .brand-text {
+        display: none;
+      }
+      aside.collapsed .sidebar-collapse-btn {
+        margin-left: 0;
+      }
+      aside.collapsed .sidebar-collapse-arrow {
+        transform: rotate(180deg);
+      }
+      aside.collapsed .nav-list {
+        padding: 0.75rem 0.5rem;
+      }
+      aside.collapsed .nav-item {
+        justify-content: center;
+        padding: 0.55rem 0;
+        gap: 0;
+      }
+      aside.collapsed .nav-item > span {
+        display: none;
+      }
+      aside.collapsed .sidebar-footer {
+        justify-content: center;
+        padding: 0.75rem 0.5rem;
+      }
+      aside.collapsed .user-brief {
+        display: none;
+      }
+    }
+
     @media (max-width: 960px) {
       .mobile-menu-btn {
         display: inline-flex;
+      }
+      /* Hide desktop rail toggle on mobile; drawer always opens full width */
+      .sidebar-collapse-btn {
+        display: none;
       }
       aside {
         position: fixed;
@@ -2609,38 +2686,43 @@ ${brandTitleHtml}
         </div>
         <span class="brand-sub">SQL Secured &bull; RBAC</span>
       </div>
+      <!-- Desktop sidebar collapse/expand toggle (wired via data-tn-click for strict CSP) -->
+      <button id="sidebarCollapseBtn" class="btn btn-icon-only sidebar-collapse-btn" data-tn-click="toggle-sidebar-collapse" title="Collapse sidebar" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="appSidebar">
+        <svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><path class="sidebar-collapse-arrow" d="M16 15l-3-3 3-3"/></svg>
+      </button>
     </div>
 
+    <!-- Navigation items include title/aria-label for hover tooltips when collapsed -->
     <ul class="nav-list">
-      <li class="nav-item active" data-view="logs" data-tn-click="switch-view" data-tn-view="logs">
+      <li class="nav-item active" data-view="logs" data-tn-click="switch-view" data-tn-view="logs" title="Terminal Logs" aria-label="Terminal Logs">
         <svg class="icon" viewBox="0 0 24 24"><path d="M4 17l6-5-6-5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
         <span>Terminal Logs</span>
       </li>
-      <li class="nav-item" id="navApis" data-view="apis" data-tn-click="switch-view" data-tn-view="apis">
+      <li class="nav-item" id="navApis" data-view="apis" data-tn-click="switch-view" data-tn-view="apis" title="API Requests & Responses" aria-label="API Requests & Responses">
         <svg class="icon" viewBox="0 0 24 24"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
         <span>API Requests & Responses</span>
       </li>
-      <li class="nav-item" id="navExclusions" data-view="exclusions" data-tn-click="switch-view" data-tn-view="exclusions">
+      <li class="nav-item" id="navExclusions" data-view="exclusions" data-tn-click="switch-view" data-tn-view="exclusions" title="Skip Sensitive APIs" aria-label="Skip Sensitive APIs">
         <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
         <span>Skip Sensitive APIs</span>
       </li>
-      <li class="nav-item" id="navUsers" data-view="users" data-tn-click="switch-view" data-tn-view="users">
+      <li class="nav-item" id="navUsers" data-view="users" data-tn-click="switch-view" data-tn-view="users" title="Manage Users" aria-label="Manage Users">
         <svg class="icon" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.87"/></svg>
         <span>Manage Users</span>
       </li>
-      <li class="nav-item" id="navAlerts" data-view="alerts" data-tn-click="switch-view" data-tn-view="alerts">
+      <li class="nav-item" id="navAlerts" data-view="alerts" data-tn-click="switch-view" data-tn-view="alerts" title="Alert Integrations" aria-label="Alert Integrations">
         <svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span>Alert Integrations</span>
       </li>
-      <li class="nav-item" id="navTtl" data-view="ttl" data-tn-click="switch-view" data-tn-view="ttl">
+      <li class="nav-item" id="navTtl" data-view="ttl" data-tn-click="switch-view" data-tn-view="ttl" title="TTL & Retention" aria-label="TTL & Retention">
         <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <span>TTL & Retention</span>
       </li>
-      <li class="nav-item" id="navAudit" data-view="audit" data-tn-click="switch-view" data-tn-view="audit">
+      <li class="nav-item" id="navAudit" data-view="audit" data-tn-click="switch-view" data-tn-view="audit" title="Security Audit" aria-label="Security Audit">
         <svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
         <span>Security Audit</span>
       </li>
-      <li class="nav-item" data-view="metrics" data-tn-click="switch-view" data-tn-view="metrics">
+      <li class="nav-item" data-view="metrics" data-tn-click="switch-view" data-tn-view="metrics" title="System Metrics" aria-label="System Metrics">
         <svg class="icon" viewBox="0 0 24 24"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg>
         <span>System Metrics</span>
       </li>
@@ -4293,7 +4375,41 @@ ${brandTitleHtml}
       if (backdrop) backdrop.classList.toggle('active', nextOpen);
     }
 
+    // Sync collapsed sidebar class and accessibility attributes on desktop rail toggle
+    function applySidebarCollapsed(collapsed) {
+      const sidebar = document.getElementById('appSidebar');
+      const btn = document.getElementById('sidebarCollapseBtn');
+      const isCollapsed = Boolean(collapsed);
+      if (sidebar) sidebar.classList.toggle('collapsed', isCollapsed);
+      if (btn) {
+        const label = isCollapsed ? 'Expand sidebar' : 'Collapse sidebar';
+        btn.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+      }
+    }
+
+    // Toggle desktop icon-only sidebar and persist preference in sessionStorage
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('appSidebar');
+      const nextCollapsed = sidebar ? !sidebar.classList.contains('collapsed') : true;
+      try {
+        sessionStorage.setItem('tracernest_sidebar_collapsed', nextCollapsed ? '1' : '0');
+      } catch {}
+      applySidebarCollapsed(nextCollapsed);
+    }
+
+    // Restore sidebar collapse state on load (matches tracernest_theme persistence)
+    function initSidebarCollapse() {
+      let saved = false;
+      try {
+        saved = sessionStorage.getItem('tracernest_sidebar_collapsed') === '1';
+      } catch {}
+      applySidebarCollapsed(saved);
+    }
+
     initTheme();
+    initSidebarCollapse();
 
     function getAuthHeaders(extraHeaders) {
       return Object.assign({}, extraHeaders || {});
@@ -8017,6 +8133,7 @@ ${brandTitleHtml}
           case 'reset-date-filter': resetCustomDateFilter(); break;
           case 'close-sidebar': toggleMobileSidebar(false); break;
           case 'toggle-sidebar': toggleMobileSidebar(); break;
+          case 'toggle-sidebar-collapse': toggleSidebarCollapse(); break;
           case 'switch-view': switchView(btn.dataset.tnView); break;
           case 'logout': handleLogout(); break;
           case 'health-diag': runHealthDiagnostic(); break;
